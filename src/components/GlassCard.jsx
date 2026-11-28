@@ -1,18 +1,31 @@
 // src/components/GlassCard.jsx
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { MotiView } from 'moti';
-import { useTheme } from '../constants/ThemeContext';
+import { MotiView } from "moti";
+import { StyleSheet, View } from "react-native";
+import { useTheme } from "../constants/ThemeContext";
 
-export default function GlassCard({ children, style, animated = false, delay = 0 }) {
+export default function GlassCard({
+  children,
+  style,
+  animated = false,
+  delay = 0,
+  solid = false,
+}) {
   const { colors, isDarkMode } = useTheme();
+
+  const bgColor = solid
+    ? isDarkMode
+      ? "#1e293b"
+      : "#ffffff"
+    : isDarkMode
+      ? "rgba(30, 41, 59, 0.92)"
+      : "rgba(255, 255, 255, 0.94)";
 
   const cardStyle = [
     styles.card,
     {
-      backgroundColor: isDarkMode ? 'rgba(30, 41, 59, 0.88)' : 'rgba(255, 255, 255, 0.88)',
-      borderColor: isDarkMode ? 'rgba(51, 65, 85, 0.8)' : 'rgba(255, 255, 255, 0.7)',
-      shadowColor: isDarkMode ? '#000000' : colors.vetDeepBlue,
+      backgroundColor: bgColor,
+      borderColor: isDarkMode ? "#334155" : "#e2e8f0",
+      shadowColor: isDarkMode ? "#000000" : colors.vetDeepBlue,
     },
     style,
   ];
@@ -22,7 +35,7 @@ export default function GlassCard({ children, style, animated = false, delay = 0
       <MotiView
         from={{ opacity: 0, translateY: 12, scale: 0.98 }}
         animate={{ opacity: 1, translateY: 0, scale: 1 }}
-        transition={{ type: 'timing', duration: 380, delay }}
+        transition={{ type: "timing", duration: 380, delay }}
         style={cardStyle}
       >
         {children}
@@ -39,8 +52,8 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 4,
+    shadowOpacity: 0.14,
+    shadowRadius: 12,
+    elevation: 6,
   },
 });

@@ -1,17 +1,24 @@
 // src/app/_layout.tsx
-import React from 'react';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { ThemeProvider, useTheme } from '../constants/ThemeContext';
-import { LanguageProvider } from '../constants/LanguageContext';
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { Provider } from "react-redux";
+import { LanguageProvider } from "../constants/LanguageContext";
+import { ThemeProvider, useTheme } from "../constants/ThemeContext";
+import { store } from "../store/store";
 
 function RootLayoutNav() {
-  const { isDarkMode } = useTheme();
+  const { isDarkMode, colors } = useTheme();
 
   return (
     <>
-      <StatusBar style={isDarkMode ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false }}>
+      <StatusBar style={isDarkMode ? "light" : "dark"} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: "fade",
+          contentStyle: { backgroundColor: colors.vetLightBg },
+        }}
+      >
         <Stack.Screen name="index" />
         <Stack.Screen name="tabs" />
       </Stack>
@@ -21,10 +28,12 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <RootLayoutNav />
-      </LanguageProvider>
-    </ThemeProvider>
+    <Provider store={store}>
+      <ThemeProvider>
+        <LanguageProvider>
+          <RootLayoutNav />
+        </LanguageProvider>
+      </ThemeProvider>
+    </Provider>
   );
 }

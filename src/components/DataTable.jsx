@@ -1,19 +1,27 @@
 // src/components/DataTable.jsx
-import React, { useState, useMemo } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, Linking } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { MotiView, AnimatePresence } from 'moti';
-import { Skeleton } from 'moti/skeleton';
-import { useTheme } from '../constants/ThemeContext';
-import { useLanguage } from '../constants/LanguageContext';
-import GlassCard from './GlassCard';
+import { Ionicons } from "@expo/vector-icons";
+import { AnimatePresence, MotiView } from "moti";
+import { Skeleton } from "moti/skeleton";
+import { useMemo, useState } from "react";
+import {
+  Alert,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useLanguage } from "../constants/LanguageContext";
+import { useTheme } from "../constants/ThemeContext";
+import GlassCard from "./GlassCard";
 
 export default function DataTable({
   data = [],
   columns = [],
-  searchKeys = ['nombre'],
+  searchKeys = ["nombre"],
   filterOptions = [],
-  filterKey = 'status',
+  filterKey = "status",
   onEdit,
   onDelete,
   onAddNew,
@@ -23,17 +31,20 @@ export default function DataTable({
 }) {
   const { colors, isDarkMode } = useTheme();
   const { t } = useLanguage();
-  const colorMode = isDarkMode ? 'dark' : 'light';
+  const colorMode = isDarkMode ? "dark" : "light";
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedFilter, setSelectedFilter] = useState('Todos');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedFilter, setSelectedFilter] = useState("Todos");
 
   // Filtrado reactivo en tiempo real
   const filteredData = useMemo(() => {
     return data.filter((item) => {
-      if (selectedFilter !== 'Todos' && selectedFilter !== 'All') {
+      if (selectedFilter !== "Todos" && selectedFilter !== "All") {
         const itemVal = item[filterKey];
-        if (itemVal && String(itemVal).toLowerCase() !== selectedFilter.toLowerCase()) {
+        if (
+          itemVal &&
+          String(itemVal).toLowerCase() !== selectedFilter.toLowerCase()
+        ) {
           return false;
         }
       }
@@ -49,20 +60,27 @@ export default function DataTable({
   }, [data, searchQuery, selectedFilter, searchKeys, filterKey]);
 
   const handleDeletePrompt = (item) => {
-    Alert.alert(
-      t('confirmDelete') || 'Confirmar eliminación',
-      t('confirmDeleteSub') || '¿Estás seguro de que deseas eliminar este registro permanentemente?',
-      [
-        { text: t('cancel') || 'Cancelar', style: 'cancel' },
-        {
-          text: t('delete') || 'Eliminar',
-          style: 'destructive',
-          onPress: () => {
-            if (onDelete) onDelete(item);
-          },
+    const mensaje =
+      t("confirmDeleteSub") ||
+      "¿Estás seguro de que deseas eliminar este registro permanentemente?";
+
+    if (Platform.OS === "web") {
+      if (window.confirm(mensaje)) {
+        if (onDelete) onDelete(item);
+      }
+      return;
+    }
+
+    Alert.alert(t("confirmDelete") || "Confirmar eliminación", mensaje, [
+      { text: t("cancel") || "Cancelar", style: "cancel" },
+      {
+        text: t("delete") || "Eliminar",
+        style: "destructive",
+        onPress: () => {
+          if (onDelete) onDelete(item);
         },
-      ]
-    );
+      },
+    ]);
   };
 
   return (
@@ -73,35 +91,54 @@ export default function DataTable({
           style={[
             styles.searchBar,
             {
-              backgroundColor: isDarkMode ? 'rgba(30, 41, 59, 0.85)' : '#ffffff',
+              backgroundColor: isDarkMode
+                ? "rgba(30, 41, 59, 0.85)"
+                : "#ffffff",
               borderColor: colors.borderLight,
             },
           ]}
         >
-          <Ionicons name="search-outline" size={17} color={colors.vetPrimaryBlue} style={{ marginRight: 8 }} />
+          <Ionicons
+            name="search-outline"
+            size={17}
+            color={colors.vetPrimaryBlue}
+            style={{ marginRight: 8 }}
+          />
           <TextInput
             style={[styles.searchInput, { color: colors.textDark }]}
-            placeholder={t('search') || 'Buscar registros...'}
+            placeholder={t("search") || "Buscar registros..."}
             placeholderTextColor={colors.textMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
             autoCapitalize="none"
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="close-circle" size={17} color={colors.textMuted} />
+            <TouchableOpacity
+              onPress={() => setSearchQuery("")}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons
+                name="close-circle"
+                size={17}
+                color={colors.textMuted}
+              />
             </TouchableOpacity>
           )}
         </View>
 
         {onAddNew && (
           <TouchableOpacity
-            style={[styles.addNewBtn, { backgroundColor: colors.vetPrimaryBlue }]}
+            style={[
+              styles.addNewBtn,
+              { backgroundColor: colors.vetPrimaryBlue },
+            ]}
             onPress={onAddNew}
             activeOpacity={0.8}
           >
             <Ionicons name="add" size={20} color="#ffffff" />
-            {addNewLabel ? <Text style={styles.addNewText}>{addNewLabel}</Text> : null}
+            {addNewLabel ? (
+              <Text style={styles.addNewText}>{addNewLabel}</Text>
+            ) : null}
           </TouchableOpacity>
         )}
       </View>
@@ -121,9 +158,11 @@ export default function DataTable({
                     backgroundColor: isSelected
                       ? colors.vetPrimaryBlue
                       : isDarkMode
-                      ? 'rgba(30, 41, 59, 0.6)'
-                      : colors.vetNeutralWhite,
-                    borderColor: isSelected ? colors.vetPrimaryBlue : colors.borderLight,
+                        ? "rgba(30, 41, 59, 0.6)"
+                        : colors.vetNeutralWhite,
+                    borderColor: isSelected
+                      ? colors.vetPrimaryBlue
+                      : colors.borderLight,
                   },
                 ]}
                 activeOpacity={0.7}
@@ -132,8 +171,8 @@ export default function DataTable({
                   style={[
                     styles.filterChipText,
                     {
-                      color: isSelected ? '#ffffff' : colors.textMuted,
-                      fontWeight: isSelected ? '700' : '500',
+                      color: isSelected ? "#ffffff" : colors.textMuted,
+                      fontWeight: isSelected ? "700" : "500",
                     },
                   ]}
                 >
@@ -148,7 +187,7 @@ export default function DataTable({
       {/* 3. Contador de Resultados */}
       <View style={styles.metaRow}>
         <Text style={[styles.metaCount, { color: colors.textMuted }]}>
-          {filteredData.length} {t('recordsCount') || 'registros encontrados'}
+          {filteredData.length} {t("recordsCount") || "registros encontrados"}
         </Text>
       </View>
 
@@ -159,20 +198,39 @@ export default function DataTable({
             <GlassCard key={idx} style={styles.skeletonCard}>
               <Skeleton.Group show={true}>
                 <View style={styles.cardHeaderRow}>
-                  <Skeleton colorMode={colorMode} width="60%" height={18} radius={4} />
-                  <Skeleton colorMode={colorMode} width={50} height={18} radius={4} />
+                  <Skeleton
+                    colorMode={colorMode}
+                    width="60%"
+                    height={18}
+                    radius={4}
+                  />
+                  <Skeleton
+                    colorMode={colorMode}
+                    width={50}
+                    height={18}
+                    radius={4}
+                  />
                 </View>
                 <View style={{ height: 8 }} />
-                <Skeleton colorMode={colorMode} width="80%" height={14} radius={4} />
+                <Skeleton
+                  colorMode={colorMode}
+                  width="80%"
+                  height={14}
+                  radius={4}
+                />
               </Skeleton.Group>
             </GlassCard>
           ))}
         </View>
       ) : filteredData.length === 0 ? (
         <GlassCard style={styles.emptyContainer}>
-          <Ionicons name="file-tray-outline" size={40} color={colors.textMuted} />
+          <Ionicons
+            name="file-tray-outline"
+            size={40}
+            color={colors.textMuted}
+          />
           <Text style={[styles.emptyTitle, { color: colors.vetDeepBlue }]}>
-            {emptyMessage || 'No se encontraron registros'}
+            {emptyMessage || "No se encontraron registros"}
           </Text>
           <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>
             Intenta cambiar el criterio de búsqueda o el filtro aplicado.
@@ -187,7 +245,11 @@ export default function DataTable({
                 from={{ opacity: 0, translateY: 10 }}
                 animate={{ opacity: 1, translateY: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ type: 'timing', duration: 250, delay: index * 30 }}
+                transition={{
+                  type: "timing",
+                  duration: 250,
+                  delay: index * 30,
+                }}
               >
                 <GlassCard style={styles.dataRowCard}>
                   {/* Contenido principal optimizado y compacto */}
@@ -199,8 +261,13 @@ export default function DataTable({
                         }
                         return (
                           <View key={col.key} style={styles.columnField}>
-                            <Text style={[styles.colValue, { color: colors.textDark }]}>
-                              {item[col.key] || '—'}
+                            <Text
+                              style={[
+                                styles.colValue,
+                                { color: colors.textDark },
+                              ]}
+                            >
+                              {item[col.key] || "—"}
                             </Text>
                           </View>
                         );
@@ -213,12 +280,20 @@ export default function DataTable({
                         <TouchableOpacity
                           style={[
                             styles.actionMiniBtn,
-                            { backgroundColor: isDarkMode ? 'rgba(56, 189, 248, 0.15)' : '#e0f2fe' },
+                            {
+                              backgroundColor: isDarkMode
+                                ? "rgba(56, 189, 248, 0.15)"
+                                : "#e0f2fe",
+                            },
                           ]}
                           onPress={() => onEdit(item)}
                           activeOpacity={0.7}
                         >
-                          <Ionicons name="pencil-outline" size={15} color={colors.vetPrimaryBlue} />
+                          <Ionicons
+                            name="pencil-outline"
+                            size={15}
+                            color={colors.vetPrimaryBlue}
+                          />
                         </TouchableOpacity>
                       )}
 
@@ -226,12 +301,20 @@ export default function DataTable({
                         <TouchableOpacity
                           style={[
                             styles.actionMiniBtn,
-                            { backgroundColor: isDarkMode ? 'rgba(248, 113, 113, 0.15)' : '#fee2e2' },
+                            {
+                              backgroundColor: isDarkMode
+                                ? "rgba(248, 113, 113, 0.15)"
+                                : "#fee2e2",
+                            },
                           ]}
                           onPress={() => handleDeletePrompt(item)}
                           activeOpacity={0.7}
                         >
-                          <Ionicons name="trash-outline" size={15} color={colors.vetDangerRed} />
+                          <Ionicons
+                            name="trash-outline"
+                            size={15}
+                            color={colors.vetDangerRed}
+                          />
                         </TouchableOpacity>
                       )}
                     </View>
@@ -248,18 +331,18 @@ export default function DataTable({
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
+    width: "100%",
   },
   topControlRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
     marginBottom: 10,
   },
   searchBar: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 10,
@@ -270,22 +353,22 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   addNewBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: 12,
     height: 42,
     borderRadius: 12,
   },
   addNewText: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: "700",
     marginLeft: 4,
   },
   filterRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 6,
     marginBottom: 10,
   },
@@ -304,7 +387,7 @@ const styles = StyleSheet.create({
   },
   metaCount: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   tableList: {
     gap: 8,
@@ -314,9 +397,9 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   cardMainContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   columnField: {
     marginBottom: 2,
@@ -325,7 +408,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   inlineActions: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 6,
     marginLeft: 8,
   },
@@ -333,27 +416,27 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   skeletonCard: {
     padding: 12,
   },
   emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     padding: 24,
     marginTop: 6,
   },
   emptyTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: "700",
     marginTop: 8,
-    textAlign: 'center',
+    textAlign: "center",
   },
   emptySubtitle: {
     fontSize: 12,
     marginTop: 4,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });
